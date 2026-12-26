@@ -8,7 +8,7 @@ Você faz perguntas em português sobre o desempenho da loja, o modelo escolhe s
 
 ## O que o Data Pilot faz e de onde vêm os dados
 
-- **Camada de Dados (`src/data_prep.py`)**: Lê a planilha bruta `data/raw/sales.csv` (base sintética de pedidos de uma loja de e-commerce gerada por `scripts/generate_sample_data.py`), converte datas em formatos mistos, padroniza o `status` (`concluido`, `cancelado`, `pendente`), remove pedidos duplicados e calcula a coluna `revenue` (`quantity * unit_price`). O arquivo tratado é salvo em `data/processed/sales_clean.csv` usando `;` como separador e `,` como decimal, e lido com os mesmos parâmetros.
+- **Camada de Dados (`src/data_prep.py`)**: Lê a planilha bruta `data/raw/raw.csv` (com suporte a cabeçalhos em português ou inglês), converte datas e descarta registros inválidos, padroniza o `status` (`concluido`, `cancelado`, `pendente`), remove espaços extras e pedidos duplicados e calcula a coluna `revenue` (`quantity * unit_price`). O arquivo tratado é salvo em `data/processed/sales_clean.csv` usando `;` como separador e `,` como decimal, e lido com os mesmos parâmetros.
 - **Camada de Métricas (`src/metrics.py`)**: Funções puras em Python para cada pergunta de negócio, sempre considerando pedidos **concluídos** (exceto a taxa de cancelamento, que compara cancelados sobre o total).
 - **Painel de Vendas (`app.py`)**: Interface Streamlit com filtro por categoria, cards de KPIs e gráficos interativos em Plotly (receita mensal e Top 5 cidades).
 - **Conversa com os Dados (`src/tools.py` e `src/agent.py`)**: Chat conectado ao OpenRouter (`openrouter/free` por padrão) utilizando _Function Calling_ nativo via SDK `openai`. Os números exibidos no chat vêm das mesmas funções do painel.
@@ -89,7 +89,6 @@ OPENROUTER_MODEL=openrouter/free
 ### 4. Preparar os dados (opcional — o app também gera automaticamente se faltar)
 
 ```bash
-python scripts/generate_sample_data.py
 python -m src.data_prep
 ```
 
@@ -117,11 +116,9 @@ pytest
 ├── app.py                        # Aplicação Streamlit (Painel + Chat)
 ├── data/
 │   ├── raw/
-│   │   └── sales.csv             # Base bruta de vendas
+│   │   └── raw.csv               # Base bruta de vendas
 │   └── processed/
 │       └── sales_clean.csv       # Base limpa (sep=';', decimal=',')
-├── scripts/
-│   └── generate_sample_data.py   # Gerador da base bruta de exemplo
 ├── src/
 │   ├── __init__.py
 │   ├── agent.py                  # Cliente OpenRouter + loop de tool calling
